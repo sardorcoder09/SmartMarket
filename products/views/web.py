@@ -14,6 +14,9 @@ from django.views.decorators.http import require_POST
 def owner_only(user):
     return bool(user and user.is_authenticated and user.is_active and user.role == Role.OWNER)
 
+def menejer_or_owner_only(user):
+    return bool(user and user.is_authenticated and user.is_active and user.role == Role.MANAGER or user.role == Role.OWNER)
+
 
 @login_required
 def product_list_view(request):
@@ -42,7 +45,7 @@ def product_create_view(request):
             with transaction.atomic():
                 product = form.save(commit=False)
                 product.shop = shop
-                product.owner = request.user
+                product.owner = shop.owner
                 product.save()
             messages.success(request, "Mahsulot qo'shildi.")
             return redirect('products:product_list')
@@ -54,7 +57,7 @@ def product_create_view(request):
 
 
 @login_required
-@user_passes_test(owner_only)
+@user_passes_test(menejer_or_owner_only)
 def product_update_view(request, pk):
     shop = get_shop_for_user(request.user)
     product = get_object_or_404(Product, pk=pk, shop=shop)
@@ -75,6 +78,7 @@ def product_update_view(request, pk):
 
 @login_required
 @user_passes_test(owner_only)
+@require_POST
 def product_delete_view(request, pk):
     if request.method != 'POST':
         return redirect('products:product_list')
@@ -113,7 +117,7 @@ def category_create_view(request):
             with transaction.atomic():
                 category = form.save(commit=False)
                 category.shop = shop
-                category.owner = request.user
+                category.owner = shop.owner
                 category.save()
             messages.success(request, "Kategoriya qo'shildi.")
             return redirect('products:category_list')
@@ -125,9 +129,10 @@ def category_create_view(request):
 
 
 @login_required
+@user_passes_test(menejer_or_owner_only)
 def category_update_view(request, pk):
     category = get_object_or_404(Category, pk=pk)
-    shop = getattr(category, 'shop', None) or getattr(request.user, 'shop', None)
+    shop = get_shop_for_user(request.user)
 
     if request.method == 'POST':
         form = CategoryForm(request.POST, request.FILES, instance=category, shop=shop)
@@ -148,6 +153,7 @@ def category_update_view(request, pk):
     })
 
 @login_required
+@user_passes_test(owner_only)
 @require_POST
 def category_delete_view(request, pk):
     category = get_object_or_404(Category, pk=pk)

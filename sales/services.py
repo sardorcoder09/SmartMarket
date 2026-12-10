@@ -96,8 +96,15 @@ class SaleService:
     @transaction.atomic
     def return_sale(sale_id, user):
         """
-        Chekni qaytarish (Refund): ombordagi mahsulot qoldiqlarini qayta tiklaydi.
+        Chekni qaytarish (Refund): faqat Owner yoki Manager bajara oladi
+        va ombordagi mahsulot qoldiqlarini qayta tiklaydi.
         """
+        if not user or not user.is_authenticated:
+            raise ValidationError("Avtorizatsiyadan o'tish talab etiladi.")
+
+        if not (user.is_superuser or user.role in [Role.OWNER, Role.MANAGER]):
+            raise ValidationError("Chekni qaytarish huquqi faqat do'kon egasi yoki menejerda bor.")
+
         shop = get_shop_for_user(user)
         if not shop:
             raise ValidationError("Sizga biriktirilgan do'kon topilmadi.")
@@ -110,13 +117,23 @@ class SaleService:
         if sale.is_returned:
             raise ValidationError("Bu chek allaqachon qaytarilgan.")
 
-        products_to_update = []
-        for item in sale.items.select_related('product').all():
-            product = Product.objects.select_for_update().get(id=item.product_id)
-            product.stock += item.quantity
-            products_to_update.append(product)
+        items = list(sale.items.select_related('product').all())
+        product_ids = [item.product_id for item in items]
 
-        Product.objects.bulk_update(products_to_update, ['stock'])
+        # Barcha mahsulotlarni bitta so'rovda qulflab olamiz
+        locked_products = {
+            p.id: p for p in Product.objects.select_for_update().filter(id__in=product_ids)
+        }
+
+        products_to_update = []
+        for item in items:
+            product = locked_products.get(item.product_id)
+            if product:
+                product.stock += item.quantity
+                products_to_update.append(product)
+
+        if products_to_update:
+            Product.objects.bulk_update(products_to_update, ['stock'])
 
         sale.is_returned = True
         sale.save(update_fields=['is_returned'])

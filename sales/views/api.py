@@ -1,4 +1,4 @@
-from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.exceptions import ValidationError as DjangoValidationError, PermissionDenied
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
@@ -63,6 +63,16 @@ class SaleViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=['post'])
     def refund(self, request, pk=None):
         """Chekni qaytarish (Refund) va ombor qoldiqlarini tiklash"""
+        if not (request.user.is_superuser or request.user.role in [Role.OWNER, Role.MANAGER]):
+            return Response(
+                {'detail': "Chekni qaytarish huquqi faqat do'kon egasi yoki menejerda bor."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if not (request.user.is_superuser or request.user.role in [Role.OWNER, Role.MANAGER]):
+            raise PermissionDenied(
+                "Chekni qaytarish huquqi faqat do'kon egasi va menejerga berilgan"
+            )
+
         try:
             sale = SaleService.return_sale(sale_id=pk, user=request.user)
             return Response(

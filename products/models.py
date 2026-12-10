@@ -1,7 +1,8 @@
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
-
+from django.utils.text import slugify
+from django.core.exceptions import ValidationError
 from custom_auth.models import ShopProfile
 
 
@@ -37,6 +38,7 @@ class Category(models.Model):
     )
     is_active = models.BooleanField(default=True, verbose_name="Faolligi")
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "Kategoriya"
@@ -47,10 +49,21 @@ class Category(models.Model):
         ]
         constraints = [
             models.UniqueConstraint(
-                fields=['shop', 'name'],
-                name='unique_category_name_per_shop',
+                fields=['shop', 'slug'],
+                name='unique_category_slug_per_shop',
             ),
         ]
+    def save(self, *args, **kwargs):
+        if not self.slug and self.name:
+            base_slug = slugify(self.name) or "category"
+            slug = base_slug
+            counter = 1
+            while Category.objects.filter(shop=self.shop, slug=slug).exclude(pk=self.pk).exists():
+                counter += 1
+                slug = f"{base_slug}-{counter}"
+            self.slug = slug
+            super().save(*args, **kwargs)
+
 
     def __str__(self):
         return self.name
@@ -71,7 +84,7 @@ class Product(models.Model):
     )
     category = models.ForeignKey(
         Category,
-        on_delete=models.SET_NULL,
+        on_delete=models.PROTECT,
         null=True,
         blank=True,
         related_name='products',
@@ -87,6 +100,7 @@ class Product(models.Model):
     image = models.ImageField(upload_to='products/', null=True, blank=True, verbose_name="Rasmi")
     is_active = models.BooleanField(default=True, verbose_name="Faolligi")
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "Mahsulot"
@@ -103,5 +117,16 @@ class Product(models.Model):
             models.CheckConstraint(condition=Q(min_stock__gte=0), name='product_min_stock_gte_0'),
         ]
 
+
+    def clean(self):
+        super().clean()
+        shop = getattr(self, 'shop', None)
+        owner = getattr(self, 'owner', None)
+        if shop is not None and owner is not None and owner.pk != shop.owner_id:
+            raise ValidationError({
+                'owner': "Mahsulot egasi tanlangan do'kon egasi bilan mos bo'lishi kerak."
+            })
+
     def __str__(self):
-        return f"{self.title} — {self.price} so'm ({self.stock} {self.get_unit_display()})"
+        unit_label = dict(Unit.choices).get(self.unit, self.unit)
+        return f"{self.title} — {self.price} so'm ({self.stock} {unit_label})"

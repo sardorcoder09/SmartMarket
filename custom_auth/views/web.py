@@ -53,33 +53,6 @@ def register_view(request):
     return render(request, 'custom_auth/register.html', {'form': form})
 
 
-def login_view(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard:dashboard_redirect')
-
-    if request.method == 'POST':
-        username = (request.POST.get('username') or '').strip()
-        password = request.POST.get('password') or ''
-
-        user = authenticate(request, username=username, password=password)
-        if user is not None:
-            login(request, user)
-            return redirect('dashboard:dashboard_redirect')
-
-        existing_user = User.objects.filter(username__iexact=username).first()
-        if existing_user and existing_user.check_password(password) and not existing_user.is_active:
-            logger.warning(
-                "Faollashtirilmagan akkaunt kirishga urindi: username=%s",
-                existing_user.username,
-            )
-            messages.warning(
-                request,
-                "Akkauntingiz hali faollashtirilmagan. Loyiha egasi tasdiqlashini kuting.",
-            )
-        else:
-            messages.error(request, "Username yoki parol noto'g'ri.")
-
-    return render(request, 'custom_auth/login.html')
 
 
 def user_login_view(request):
@@ -96,7 +69,7 @@ def user_login_view(request):
 
             login(request, user)
             messages.success(request, "Tizimga muvaffaqiyatli kirdingiz.")
-            return redirect('custom_auth:profile_settings')
+            return redirect('dashboard:dashboard_redirect')
         messages.error(request, "Username yoki parol noto'g'ri.")
     else:
         form = UserLoginForm()
@@ -108,7 +81,7 @@ def user_login_view(request):
 def logout_page(request):
     logout(request)
     messages.info(request, "Tizimdan chiqdingiz.")
-    return redirect('custom_auth:login')
+    return redirect('dashboard:landing_page')
 
 
 @login_required
@@ -131,7 +104,7 @@ def profile_settings(request):
                     shop_obj.owner = user
                     shop_obj.save()
             messages.success(request, "Ma'lumotlar saqlandi.")
-            return redirect('custom_auth:profile_settings')
+            return redirect('dashboard:dashboard_redirect')
 
         messages.error(request, "Ma'lumotlarni tekshiring, xatolik bor.")
     else:
@@ -283,8 +256,8 @@ def password_change_view(request):
             messages.error(request, "Yangi parollar bir-biriga mos kelmadi!")
             return render(request, 'custom_auth/password_change.html')
 
-        if len(new_password1) < 6:
-            messages.error(request, "Yangi parol kamida 6 ta belgidan iborat bo'lishi kerak!")
+        if len(new_password1) < 8:
+            messages.error(request, "Yangi parol kamida 8 ta belgidan iborat bo'lishi kerak!")
             return render(request, 'custom_auth/password_change.html')
 
         user.set_password(new_password1)

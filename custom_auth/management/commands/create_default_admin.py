@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):
+    """Loyiha serverda apyti avtomatik superuser yaratadi"""
     help = "Create default superuser from environment variables if it does not exist"
 
     def handle(self, *args, **options):

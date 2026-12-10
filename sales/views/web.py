@@ -15,6 +15,8 @@ from products.models import Product
 from ..models import Sale, SaleItem
 from ..services import get_shop_for_user
 
+def has_report_access(user):
+    return bool(user and user.is_authenticated and (user.is_superuser or user.role in [Role.OWNER, Role.MANAGER]))
 
 @login_required
 def cashier_pos_view(request):
@@ -71,6 +73,10 @@ def sales_detail_view(request, pk):
 
 @login_required
 def sales_history_filtered_view(request):
+    if not has_report_access(request.user):
+        messages.error(request, "Savdo tarixi va foyda hisobotini faqat do'kon egasi yoki menejer ko'ra oladi.")
+        return redirect('sales:sales_list')
+
     shop = get_shop_for_user(request.user)
 
     if not shop:
@@ -127,6 +133,10 @@ def sales_history_filtered_view(request):
 
 @login_required
 def sales_report_view(request):
+    if not has_report_access(request.user):
+        messages.error(request, "Savdo tarixi va foyda hisobotini faqat do'kon egasi yoki menejer ko'ra oladi.")
+        return redirect('sales:sales_list')
+
     shop = get_shop_for_user(request.user)
 
     if not shop:
@@ -157,6 +167,10 @@ def sales_report_view(request):
 
 @login_required
 def export_sales_excel(request):
+    if not has_report_access(request.user):
+        messages.error(request, "Savdo tarixi va foyda hisobotini faqat do'kon egasi yoki menejer ko'ra oladi.")
+        return redirect('sales:sales_list')
+
     shop = get_shop_for_user(request.user)
 
     if not shop:

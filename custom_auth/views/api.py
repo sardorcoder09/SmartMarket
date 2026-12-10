@@ -6,10 +6,12 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework.exceptions import PermissionDenied
 
-from custom_auth.models import ShopProfile
+from custom_auth.models import ShopProfile, Role
 from custom_auth.permissions import IsOwner, RequireReLoginEvery4Days
-from custom_auth.serializers import CustomTokenObtainPairSerializer, OwnerRegisterSerializer, UserSerializer
+from custom_auth.serializers import CustomTokenObtainPairSerializer, OwnerRegisterSerializer, UserSerializer, ShopProfileSerializer
+from django.db import transaction
 
 User = get_user_model()
 
@@ -88,15 +90,6 @@ class LogoutAPIView(APIView):
             )
         return Response({'detail': "Tizimdan muvaffaqiyatli chiqildi."}, status=status.HTTP_200_OK)
 
-
-from django.db import transaction
-from rest_framework import generics, status
-from rest_framework.exceptions import PermissionDenied
-from rest_framework.response import Response
-
-from ..models import Role, ShopProfile
-from ..permissions import IsOwner, RequireReLoginEvery4Days
-from ..serializers import ShopProfileSerializer
 
 
 class MyShopAPIView(generics.RetrieveUpdateAPIView):

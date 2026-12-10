@@ -18,6 +18,9 @@ from sales.services import SaleService, get_shop_for_user
 def is_owner(user):
     return bool(user and user.is_authenticated and user.is_active and user.role == Role.OWNER)
 
+def is_cashier(user):
+    return bool(user and user.is_authenticated and user.is_active and user.role == Role.CASHIER)
+
 
 def is_owner_or_manager(user):
     return bool(
@@ -154,6 +157,7 @@ def manager_dashboard_view(request):
 
 
 @login_required
+@user_passes_test(is_cashier)
 def cashier_dashboard_view(request):
     """Kassir boshqaruv paneli"""
     current_shop = get_shop_for_user(request.user)
@@ -200,6 +204,7 @@ def cashier_dashboard_view(request):
 
 
 @login_required
+@user_passes_test(is_cashier)
 def cashier_pos_view(request):
     """Kassir uchun POS savdo oynasi"""
     shop = get_shop_for_user(request.user)
@@ -218,6 +223,7 @@ def cashier_pos_view(request):
 
 @login_required
 @require_POST
+@user_passes_test(is_cashier)
 def create_sale_api(request):
     """POS terminaldan kelgan savatni SaleService orqali rasmiylashtirish"""
     try:

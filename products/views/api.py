@@ -28,6 +28,10 @@ class CatalogPermission(permissions.BasePermission):
             return True
         if request.method == 'DELETE':
             return bool(user.is_superuser or user.role == Role.OWNER)
+        if request.method == 'PUT':
+            return bool(user.is_superuser or user.role == Role.OWNER or user.role == Role.MANAGER)
+        if request.method == 'POST':
+            return bool(user.is_superuser or user.role == Role.OWNER)
         return bool(user.is_superuser or user.role in (Role.OWNER, Role.MANAGER))
 
 
@@ -49,14 +53,19 @@ class ShopContextMixin:
             shops = ShopProfile.objects.filter(employees=user).order_by('id')
 
         shop_id = self.request.query_params.get('shop_id') or self.request.headers.get('X-Shop-Id')
+        shop_count = shops.count()
         if shop_id:
             if not str(shop_id).isdigit():
                 raise ValidationError({"shop_id": "Do'kon ID raqam bo'lishi kerak."})
             shop = shops.filter(pk=int(shop_id)).first()
             if not shop:
                 raise PermissionDenied("Sizda bu do'konga kirish huquqi yo'q.")
-        else:
+        elif shop_count == 1:
             shop = shops.first()
+        elif shop_count > 1:
+            raise ValidationError({'shop_id': "Bir nechta do'koningiz bor,Qaysi do'kon ekanligini ko'rsating."})
+        else:
+            shop = None
 
         self._shop = shop
         return shop

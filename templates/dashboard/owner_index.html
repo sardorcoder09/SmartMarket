@@ -198,18 +198,16 @@
                             <tr>
                                 <th>#</th>
                                 <th>Username</th>
-                                <th>Telegram ID</th>
                                 <th>Roli</th>
                                 <th>Holati</th>
                                 <th class="text-end">Amallar</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for emp in employees_pag_obj %}
+                            {% for emp in employees_page_obj %}
                             <tr>
-                                <td>{{ forloop.counter0|add:employees_pag_obj.start_index }}</td>
+                                <td>{{ forloop.counter0|add:employees_page_obj.start_index }}</td>
                                 <td class="fw-bold">@{{ emp.username }}</td>
-                                <td>{{ emp.telegram_id|default:"—" }}</td>
                                 <td><span class="badge bg-secondary">{{ emp.get_role_display|default:emp.role|upper }}</span></td>
                                 <td>
                                     {% if emp.is_active %}
@@ -247,21 +245,21 @@
                     </table>
                 </div>
             </div>
-            {% if employees_pag_obj.has_other_pages %}
+            {% if employees_page_obj.has_other_pages %}
             <div class="card-footer bg-transparent border-top border-secondary py-3">
                 <nav aria-label="Employees Page navigation">
                     <ul class="pagination justify-content-center mb-0">
-                        {% if employees_pag_obj.has_previous %}
+                        {% if employees_page_obj.has_previous %}
                             <li class="page-item">
                                 <a class="page-link bg-secondary border-0 text-white" href="?{% if current_shop %}shop_id={{ current_shop.id }}&{% endif %}employee_page={{ employees_pag_obj.previous_page_number }}">Oldingi</a>
                             </li>
                         {% endif %}
 
                         <li class="page-item active">
-                            <span class="page-link bg-primary border-0">{{ employees_pag_obj.number }} / {{ employees_pag_obj.paginator.num_pages }}</span>
+                            <span class="page-link bg-primary border-0">{{ employees_page_obj.number }} / {{ employees_pag_obj.paginator.num_pages }}</span>
                         </li>
 
-                        {% if employees_pag_obj.has_next %}
+                        {% if employees_page_obj.has_next %}
                             <li class="page-item">
                                 <a class="page-link bg-secondary border-0 text-white" href="?{% if current_shop %}shop_id={{ current_shop.id }}&{% endif %}employee_page={{ employees_pag_obj.next_page_number }}">Keyingi</a>
                             </li>

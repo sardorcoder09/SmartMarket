@@ -37,7 +37,7 @@ class IsStaffRole(BasePermission):
 
 class RequireReLoginEvery4Days(BasePermission):
     """
-    JWT token berilganidan (iat) yoki user ma'lumoti o'zgarganidan beri
+    JWT token berilganidan  user ma'lumoti o'zgarganidan beri
     4 kundan oshgan bo'lsa, qayta kirishni talab qiladi.
     """
 

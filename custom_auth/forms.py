@@ -115,6 +115,7 @@ class UserProfileForm(forms.ModelForm):
 
 
 class RegisterForm(forms.ModelForm):
+    """Yangi userning ro'yxatdan o'tishi uchun"""
     full_name = forms.CharField(
         label="To'liq ism-sharif",
         max_length=255,
@@ -176,8 +177,8 @@ class RegisterForm(forms.ModelForm):
             raise forms.ValidationError("Kiritilgan parollar bir-biriga mos kelmadi.")
 
         if password2:
-            if len(password2) < 6:
-                raise forms.ValidationError("Parol kamida 6 ta belgidan iborat bo'lishi kerak.")
+            if len(password2) < 8:
+                raise forms.ValidationError("Parol kamida 8 ta belgidan iborat bo'lishi kerak.")
             try:
                 validate_password(password2)
             except ValidationError as exc:
