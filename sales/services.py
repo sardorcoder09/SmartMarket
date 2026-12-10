@@ -6,13 +6,22 @@ from products.models import Product
 from .models import Sale, SaleItem
 
 
-def get_shop_for_user(user):
-    """Foydalanuvchi (Owner yoki Xodim) tegishli bo'lgan do'konni aniqlaydi."""
-    if not user or not user.is_authenticated:
+def get_shop_for_user(user, shop_id=None):
+    """Faol foydalanuvchi (Owner, Manager yoki Cashier) tegishli do'konni aniqlaydi."""
+    if not user or not user.is_authenticated or not getattr(user, 'is_active', False):
         return None
+
     if user.role == Role.OWNER:
-        return ShopProfile.objects.filter(owner=user).order_by('id').first()
-    return ShopProfile.objects.filter(employees=user).order_by('id').first()
+        shops = ShopProfile.objects.filter(owner=user).order_by('id')
+    elif user.role in (Role.MANAGER, Role.CASHIER):
+        shops = ShopProfile.objects.filter(employees=user).order_by('id')
+    else:
+        return None
+
+    if shop_id is not None:
+        return shops.filter(pk=shop_id).first()
+
+    return shops.first()
 
 
 class SaleService:

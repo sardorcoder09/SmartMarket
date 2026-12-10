@@ -4,7 +4,7 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.paginator import Paginator
 from django.db.models import Sum, F
 from django.http import HttpResponse
@@ -18,8 +18,25 @@ from ..services import get_shop_for_user
 def has_report_access(user):
     return bool(user and user.is_authenticated and (user.is_superuser or user.role in [Role.OWNER, Role.MANAGER]))
 
+
+def is_owner(user):
+    return bool(user and user.is_authenticated and user.is_active and user.role == Role.OWNER)
+
+def is_cashier(user):
+    return bool(user and user.is_authenticated and user.is_active and user.role == Role.CASHIER)
+
+
+def is_owner_or_manager(user):
+    return bool(
+        user and user.is_authenticated and user.is_active and user.role in (Role.OWNER, Role.MANAGER)
+    )
+
+
 @login_required
 def cashier_pos_view(request):
+    if not is_cashier(request.user):
+        messages.error(request, "POS oynasiga faqat kassirlar kira oladi.")
+        return redirect('sales:sales_list')
     shop = get_shop_for_user(request.user)
     if not shop:
         messages.error(request, "Sizga biriktirilgan do'kon topilmadi!")
@@ -35,7 +52,7 @@ def sales_list_view(request):
     user = request.user
 
     if not shop:
-        sales_list = Sale.objects.none()
+        return redirect('custom_auth:profile_settings')
     else:
         qs = Sale.objects.filter(shop=shop).select_related('cashier', 'shop').order_by('-created_at')
         if user.role not in [Role.OWNER, Role.MANAGER]:
@@ -60,6 +77,8 @@ def sales_list_view(request):
 @login_required
 def sales_detail_view(request, pk):
     shop = get_shop_for_user(request.user)
+    if not shop:
+        return redirect('custom_auth:profile_settings')
     user = request.user
     qs = Sale.objects.select_related('cashier', 'shop').prefetch_related('items__product')
 
@@ -72,6 +91,7 @@ def sales_detail_view(request, pk):
 
 
 @login_required
+@user_passes_test(is_owner)
 def sales_history_filtered_view(request):
     if not has_report_access(request.user):
         messages.error(request, "Savdo tarixi va foyda hisobotini faqat do'kon egasi yoki menejer ko'ra oladi.")
@@ -132,6 +152,7 @@ def sales_history_filtered_view(request):
 
 
 @login_required
+@user_passes_test(is_owner_or_manager)
 def sales_report_view(request):
     if not has_report_access(request.user):
         messages.error(request, "Savdo tarixi va foyda hisobotini faqat do'kon egasi yoki menejer ko'ra oladi.")
@@ -166,6 +187,7 @@ def sales_report_view(request):
 
 
 @login_required
+@user_passes_test(is_owner_or_manager)
 def export_sales_excel(request):
     if not has_report_access(request.user):
         messages.error(request, "Savdo tarixi va foyda hisobotini faqat do'kon egasi yoki menejer ko'ra oladi.")

@@ -1,3 +1,5 @@
+from http.client import HTTPResponse
+
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from . import views
@@ -6,6 +8,9 @@ router = DefaultRouter()
 router.register(r'', views.SaleViewSet, basename='sale')
 
 app_name = 'sales'
+
+def push(request):
+    return HTTPResponse("OK",status=200)
 
 urlpatterns = [
     # DRF API
@@ -18,4 +23,5 @@ urlpatterns = [
     path('filter/', views.sales_history_filtered_view, name='sales_history_filtered'),
     path('report/', views.sales_report_view, name='sales_report'),
     path('export-excel/', views.export_sales_excel, name='export_sales_excel'),
+    path('ping/', push, name="ping"),
 ]
