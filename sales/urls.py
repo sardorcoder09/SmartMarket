@@ -1,4 +1,4 @@
-from http.client import HTTPResponse
+from django.http import HttpResponse
 
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
@@ -10,7 +10,7 @@ router.register(r'', views.SaleViewSet, basename='sale')
 app_name = 'sales'
 
 def push(request):
-    return HTTPResponse("OK",status=200)
+    return HttpResponse("OK",status=200)
 
 urlpatterns = [
     # DRF API
