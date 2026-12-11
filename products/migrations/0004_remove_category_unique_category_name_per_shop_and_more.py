@@ -2,6 +2,22 @@
 
 from django.conf import settings
 from django.db import migrations, models
+from django.utils.text import slugify
+
+
+def fill_empty_slugs(apps, schema_editor):
+    Category = apps.get_model('products', 'Category')
+    for cat in Category.objects.all():
+        if not cat.slug:
+            base_slug = slugify(cat.name) or f"category-{cat.id}"
+            slug = base_slug
+            counter = 1
+            while Category.objects.filter(shop_id=cat.shop_id, slug=slug).exclude(pk=cat.pk).exists():
+                counter += 1
+                slug = f"{base_slug}-{counter}"
+            cat.slug = slug
+            cat.save(update_fields=['slug'])
+
 
 
 class Migration(migrations.Migration):
@@ -13,6 +29,7 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        migrations.RunPython(fill_empty_slugs, migrations.RunPython.noop),
         migrations.RemoveConstraint(
             model_name='category',
             name='unique_category_name_per_shop',
