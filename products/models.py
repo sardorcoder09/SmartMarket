@@ -62,7 +62,7 @@ class Category(models.Model):
                 counter += 1
                 slug = f"{base_slug}-{counter}"
             self.slug = slug
-            super().save(*args, **kwargs)
+        super().save(*args, **kwargs)
 
 
     def __str__(self):

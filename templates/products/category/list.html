@@ -9,7 +9,7 @@
 <div class="col-12">
     <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-            <h5 class="fw-bold mb-0">Do'kon Kategoriyalari Boshqaruvi</h5>
+            <h5 class="fw-bold mb-0">{{ current_shop.name|default:"Do'kon" }} Kategoriyalari Boshqaruvi</h5>
             <div class="d-flex gap-2">
                 <a href="{% url 'dashboard:dashboard_redirect' %}" class="btn btn-outline-light btn-sm rounded-pill px-3" title="Orqaga">
                     <i class="fas fa-arrow-left me-1"></i>Orqaga
@@ -17,6 +17,9 @@
                 <a href="{% url 'products:category_add' %}" class="btn btn-success btn-sm rounded-pill px-3">
                     <i class="fas fa-plus me-1"></i>Qo'shish
                 </a>
+                    <a href="{% url 'products:category_list' %}{% if current_shop %}?shop_id={{ current_shop.id }}{% endif %}" class="btn btn-outline-info rounded-pill px-3 py-2 fw-semibold">
+                        Kategoriyalar
+                    </a>
             </div>
         </div>
 
@@ -26,7 +29,7 @@
                     <tr>
                         <th>#</th>
                         <th>Kategoriya Nomi</th>
-                        <th>Tegishli Do'kon</th>
+                        <th>Ota kategoriya</th>
                         <th>Yaratilgan Sana</th>
                         <th class="text-end">Tugmalar / Amallar</th>
                     </tr>
@@ -38,7 +41,15 @@
                         <td class="fw-bold">{{ category.name }}</td>
                         <td>
                             <span class="badge bg-primary rounded-pill px-3 py-2">
-                                <i class="fas fa-store me-1"></i> {{ category.shop.name }}
+                            {% if category.parent %}
+                                <span class="badge bg-info-subtle text-info border border-info rounded-pill px-3 py-2">
+                                    <i class="fas fa-folder-tree me-1"></i> {{ category.parent.name }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary rounded-pill px-3 py-2">
+                                    Asosiy kategoriya
+                                </span>
+                            {% endif %}
                             </span>
                         </td>
                         <td>{{ category.created_at|date:"d.m.Y H:i" }}</td>

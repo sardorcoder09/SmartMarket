@@ -192,7 +192,7 @@ def shop_delete_view(request, shop_id):
             request,
             "❌ Bu do'konni o'chirib bo'lmaydi! Bu do'konda mahsulotlar va sotuvlar tarixi mavjud!",
         )
-    return redirect('custom_auth:profile_settings')
+    return redirect('dashboard:shop_list')
 
 
 @login_required

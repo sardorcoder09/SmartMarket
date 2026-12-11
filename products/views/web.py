@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
-from custom_auth.models import Role
+from custom_auth.models import Role, ShopProfile
 from ..forms import CategoryForm, ProductForm
 from ..models import Category, Product
 from .api import get_shop_for_user
@@ -11,16 +11,28 @@ from django.db.models.deletion import ProtectedError
 from django.views.decorators.http import require_POST
 
 
+def get_active_shop(request):
+    shop = get_shop_for_user(request.user)
+    shop_id = request.GET.get('shop_id') or request.POST.get('shop_id')
+
+    # Agar owner URL orqali aniq bir do'konni tanlagan bo'lsa
+    if shop_id and request.user.role == Role.OWNER:
+        selected_shop = ShopProfile.objects.filter(id=shop_id, owner=request.user).first()
+        if selected_shop:
+            return selected_shop
+
+    return shop
+
 def owner_only(user):
     return bool(user and user.is_authenticated and user.is_active and user.role == Role.OWNER)
 
 def menejer_or_owner_only(user):
-    return bool(user and user.is_authenticated and user.is_active and user.role == Role.MANAGER or user.role == Role.OWNER)
+    return bool(user and user.is_authenticated and user.is_active and (user.role == Role.MANAGER or user.role == Role.OWNER))
 
 
 @login_required
 def product_list_view(request):
-    shop = get_shop_for_user(request.user)
+    shop = get_active_shop(request)
     products = (
         Product.objects.select_related('shop', 'owner', 'category')
         .filter(shop=shop)
@@ -34,7 +46,7 @@ def product_list_view(request):
 @login_required
 @user_passes_test(owner_only)
 def product_create_view(request):
-    shop = get_shop_for_user(request.user)
+    shop = get_active_shop(request)
     if not shop:
         messages.warning(request, "Avval do'kon profilini yarating.")
         return redirect('custom_auth:profile_settings')
@@ -59,7 +71,7 @@ def product_create_view(request):
 @login_required
 @user_passes_test(menejer_or_owner_only)
 def product_update_view(request, pk):
-    shop = get_shop_for_user(request.user)
+    shop = get_active_shop(request)
     product = get_object_or_404(Product, pk=pk, shop=shop)
 
     if request.method == 'POST':
@@ -83,7 +95,7 @@ def product_delete_view(request, pk):
     if request.method != 'POST':
         return redirect('products:product_list')
 
-    shop = get_shop_for_user(request.user)
+    shop = get_active_shop(request)
     product = get_object_or_404(Product, pk=pk, shop=shop)
     product.delete()
     messages.success(request, "Mahsulot o'chirildi.")
@@ -92,7 +104,7 @@ def product_delete_view(request, pk):
 
 @login_required
 def category_list_view(request):
-    shop = get_shop_for_user(request.user)
+    shop = get_active_shop(request)
     categories = (
         Category.objects.select_related('shop', 'owner', 'parent')
         .filter(shop=shop)
@@ -100,13 +112,13 @@ def category_list_view(request):
         if shop
         else Category.objects.none()
     )
-    return render(request, 'products/category/list.html', {'categories': categories, 'shop': shop})
+    return render(request, 'products/category/list.html', {'categories': categories, 'current_shop': shop})
 
 
 @login_required
 @user_passes_test(owner_only)
 def category_create_view(request):
-    shop = get_shop_for_user(request.user)
+    shop = get_active_shop(request)
     if not shop:
         messages.warning(request, "Avval do'kon profilini yarating.")
         return redirect('custom_auth:profile_settings')
@@ -132,7 +144,7 @@ def category_create_view(request):
 @user_passes_test(menejer_or_owner_only)
 def category_update_view(request, pk):
     category = get_object_or_404(Category, pk=pk)
-    shop = get_shop_for_user(request.user)
+    shop = get_active_shop(request)
 
     if request.method == 'POST':
         form = CategoryForm(request.POST, request.FILES, instance=category, shop=shop)
