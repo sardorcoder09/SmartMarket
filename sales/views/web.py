@@ -16,12 +16,15 @@ from ..models import Sale, SaleItem
 from ..services import get_shop_for_user
 
 def has_report_access(user):
-    return bool(user and user.is_authenticated and (user.is_superuser or user.role in [Role.OWNER, Role.MANAGER]))
+    return bool(user and user.is_authenticated and (user.is_superuser or user.role in [Role.OWNER]))
 
 
 
 def is_cashier(user):
     return bool(user and user.is_authenticated and user.is_active and (user.is_superuser or user.role == Role.CASHIER))
+
+def is_menejer(user):
+    return bool(user and user.is_authenticated and user.is_active and (user.is_superuser or user.role == Role.MANAGER))
 
 
 
@@ -185,8 +188,8 @@ def sales_report_view(request):
 
 @login_required
 def export_sales_excel(request):
-    if not has_report_access(request.user):
-        messages.error(request, "Savdo tarixi va foyda hisobotini faqat do'kon egasi  ko'ra oladi.")
+    if not is_menejer(request.user):
+        messages.error(request, "Savdo tarixi va foyda hisobotini faqat do'kon egasi yoki menejer ko'ra oladi.")
         return redirect('sales:sales_list')
 
     shop = get_shop_for_user(request.user)
