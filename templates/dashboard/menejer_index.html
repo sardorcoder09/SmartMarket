@@ -112,12 +112,12 @@
                                         {% for item in sale.items.all %}
                                         <li>
                                             <i class="fas fa-circle fa-2xs text-muted me-1"></i>
-                                            {{ item.product.title }} — {{ item.quantity }} {{ item.product.unit|default:"dona" }}
+                                            {{ item.product.title }} — {{ item.quantity|floatformat:-3 }} {{ item.product.unit|default:"dona" }}
                                         </li>
                                         {% endfor %}
                                     </ul>
                                 </td>
-                                <td class="fw-bold text-success">{{ sale.total_amount }} so'm</td>
+                                <td class="fw-bold text-success">{{ sale.total_amount|floatformat:-2 }} so'm</td>
                                 <td class="text-muted small">{{ sale.created_at|date:"j F Y H:i" }}</td>
                             </tr>
                             {% empty %}
@@ -224,12 +224,12 @@
                                 <td>{{ products_page_obj.start_index|add:forloop.counter0 }}</td>
                                 <td class="fw-bold">{{ product.title }}</td>
                                 <td>{{ product.category.name|default:"-" }}</td>
-                                <td>{{ product.price }} so'm</td>
+                                <td>{{ product.price|floatformat:-2 }} so'm</td>
                                 <td>
                                     {% if product.stock > product.min_stock|default:5 %}
-                                        <span class="badge bg-success">{{ product.stock }} {{ product.get_unit_display|default:"dona" }}</span>
+                                        <span class="badge bg-success">{{ product.stock|floatformat:-3 }} {{ product.get_unit_display|default:"dona" }}</span>
                                     {% else %}
-                                        <span class="badge bg-danger">{{ product.stock }} {{ product.get_unit_display|default:"dona" }} (Kam qoldi)</span>
+                                        <span class="badge bg-danger">{{ product.stock|floatformat:-3 }} {{ product.get_unit_display|default:"dona" }} (Kam qoldi)</span>
                                     {% endif %}
                                 </td>
                                 <td class="text-end">

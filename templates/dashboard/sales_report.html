@@ -71,7 +71,7 @@
                                 <td class="fw-bold text-white">{{ item.product__title }}</td>
                                 <td class="text-center">
                                     <span class="badge bg-primary rounded-pill px-3 py-2">
-                                        {{ item.total_qty }} {{ item.product__unit|default:"dona" }}
+                                        {{ item.total_qty|floatformat:-3 }} {{ item.product__unit|default:"dona" }}
                                     </span>
                                 </td>
                                 <td class="text-end text-success fw-bold">
