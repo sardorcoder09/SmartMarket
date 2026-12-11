@@ -1,5 +1,6 @@
 from datetime import datetime
 import openpyxl
+from django.utils import timezone
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
@@ -251,9 +252,12 @@ def export_sales_excel(request):
         col_letter = get_column_letter(col[0].column)
         ws.column_dimensions[col_letter].width = max(max_len + 5, 15)
 
+    today_str = timezone.localdate().strftime('%Y-%m-%d')
+    filename = f"SmartMarket_Savdo_Hisoboti_{today_str}.xlsx"
+
     response = HttpResponse(
         content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     )
-    response['Content-Disposition'] = 'attachment; filename=SmartMarket_Savdo_Hisoboti.xlsx'
+    response['Content-Disposition'] = f'attachment; filename={filename}'
     wb.save(response)
     return response
