@@ -15,6 +15,7 @@ from custom_auth.forms import (
     UserProfileForm,
 )
 from custom_auth.models import Role, ShopProfile
+from sales.services import get_shop_for_user
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -87,11 +88,12 @@ def logout_page(request):
 @login_required
 def profile_settings(request):
     user = request.user
-    shop = ShopProfile.objects.filter(owner=user).first() if user.role == Role.OWNER else None
+    shop = get_shop_for_user(user)
+    is_owner = (user.role == Role.OWNER or user.is_superuser)
 
     if request.method == 'POST':
         user_form = UserProfileForm(request.POST, request.FILES, instance=user)
-        shop_form = ShopProfileForm(request.POST, instance=shop) if user.role == Role.OWNER else None
+        shop_form = ShopProfileForm(request.POST, instance=shop) if is_owner else None
 
         user_valid = user_form.is_valid()
         shop_valid = shop_form.is_valid() if shop_form is not None else True

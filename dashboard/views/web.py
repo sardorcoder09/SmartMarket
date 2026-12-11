@@ -38,7 +38,7 @@ def dashboard_redirect_view(request):
         return redirect('dashboard:manager_dashboard')
     if role == Role.CASHIER:
         return redirect('dashboard:cashier_dashboard')
-    return redirect('products:product_list')
+    return redirect('custom_auth:login')
 
 
 @login_required

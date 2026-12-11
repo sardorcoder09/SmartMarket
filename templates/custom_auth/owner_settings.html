@@ -31,7 +31,7 @@
                     {% if shop or request.user.shop %}
                         <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
                             <i class="fas fa-store me-1"></i>
-                            {{ shop.name }}
+                            {{ shop.name|default:request.user.shop.name }}
                         </span>
                     {% else %}
                         <span class="badge bg-warning-subtle text-warning border border-warning px-3 py-2 rounded-pill">
