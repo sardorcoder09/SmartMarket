@@ -1,6 +1,8 @@
 from datetime import datetime
 import openpyxl
+from django.db import transaction
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
@@ -261,3 +263,32 @@ def export_sales_excel(request):
     response['Content-Disposition'] = f'attachment; filename={filename}'
     wb.save(response)
     return response
+
+
+
+@login_required
+@require_POST
+def return_sale_view(request, pk):
+    if request.user.role not in [Role.OWNER, Role.MANAGER] and not request.user.is_superuser:
+        messages.error(request, "Chekni faqat do'kon egasi yoki menejer qaytarishi mumkin.")
+        return redirect('sales:sales_list')
+
+    shop = get_shop_for_user(request.user)
+    sale = get_object_or_404(Sale.objects.prefetch_related('items__product'), pk=pk, shop=shop)
+
+    # 2. Avval qaytarilgan chekni ikkinchi marta qaytarmaslik
+    if sale.is_returned:
+        messages.warning(request, f"#{sale.id} raqamli chek allaqachon qaytarilgan.")
+        return redirect('sales:sales_detail', pk=sale.id)
+
+    # 3. Omborga mahsulotlarni qaytarish va chekni yopish
+    with transaction.atomic():
+        for item in sale.items.all():
+            Product.objects.filter(pk=item.product_id).update(
+                stock=F('stock') + item.quantity
+            )
+        sale.is_returned = True
+        sale.save(update_fields=['is_returned'])
+
+    messages.success(request, f"#{sale.id} raqamli chek muvaffaqiyatli qaytarildi va mahsulotlar omborga qo'shildi.")
+    return redirect('sales:sales_detail', pk=sale.id)

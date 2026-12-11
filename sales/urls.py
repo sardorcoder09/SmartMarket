@@ -23,5 +23,6 @@ urlpatterns = [
     path('filter/', views.sales_history_filtered_view, name='sales_history_filtered'),
     path('report/', views.sales_report_view, name='sales_report'),
     path('export-excel/', views.export_sales_excel, name='export_sales_excel'),
+    path('<int:pk>/return/', views.return_sale_view, name='return_sale'),
     path('ping/', push, name="ping"),
 ]

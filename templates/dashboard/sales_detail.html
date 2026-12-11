@@ -34,7 +34,7 @@
                         <tr>
                             <td class="fw-bold">{{ item.product.title }}</td>
                             <td>{{ item.price|floatformat:0 }} so'm</td>
-                            <td>{{ item.quantity }} {{ item.product.get_unit_display|default:"dona" }}</td>
+                            <td>{{ item.quantity|floatformat:0 }} {{ item.product.get_unit_display|default:"dona" }}</td>
                             <td class="text-end fw-bold text-warning">
                                 {{ item.get_total|floatformat:0 }} so'm
                             </td>
