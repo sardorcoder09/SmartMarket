@@ -129,7 +129,7 @@
                                 </td>
                                 <td>
                                     <span class="badge bg-light text-dark fs-6 border fw-normal px-3 py-1 rounded-pill">
-                                        {{ item.total_quantity }} {{ item.unit|default:"dona" }}
+                                        {{ item.total_quantity }} {{ item.product__unit|default:"dona" }}
                                     </span>
                                 </td>
                                 <td class="fw-bold text-success">{{ item.total_revenue }} so'm</td>
@@ -185,7 +185,7 @@
                                         <li>
                                             <i class="fas fa-circle fa-2xs text-muted me-1"></i>
                                             {{ item.product.title }}
-                                            ({{ item.quantity }} {{ item.unit|default:"dona" }}) - {{ item.price }} so'm
+                                            ({{ item.quantity }} {{ item.product.unit|default:"dona" }}) - {{ item.price }} so'm
                                         </li>
                                         {% endfor %}
                                     </ul>

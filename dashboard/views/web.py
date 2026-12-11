@@ -184,7 +184,7 @@ def cashier_dashboard_view(request):
             sale__cashier=request.user,
             sale__is_returned=False,
         )
-        .values('product__title')
+        .values('product__title', 'product__unit')
         .annotate(
             total_quantity=Sum('quantity'),
             total_revenue=Sum(F('quantity') * F('price')),
