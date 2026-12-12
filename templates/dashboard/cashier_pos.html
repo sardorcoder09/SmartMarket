@@ -280,7 +280,7 @@
         .then(data => {
             if (data.status === 'success') {
                 alert("Savdo muvaffaqiyatli saqlandi!");
-                window.location.href = "{% url 'dashboard:cashier_dashboard' %}";
+                window.location.href = "{% url 'dashboard:cashier_pos' %}";
             } else {
                 alert("Xatolik: " + data.message);
                 checkoutBtn.disabled = false;

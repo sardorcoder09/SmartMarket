@@ -48,7 +48,7 @@
                         <td class="fw-bold text-success">{{ p.price|floatformat:0 }} so'm</td>
                         <td>
                             <span class="badge {% if p.stock <= p.min_stock %}bg-danger{% else %}bg-primary{% endif %}">
-                                {{ p.stock }} {{ p.get_unit_display }}
+                                {{ p.stock|floatformat:0 }} {{ p.get_unit_display }}
                             </span>
                         </td>
                         <td class="text-end">

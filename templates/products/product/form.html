@@ -4,8 +4,8 @@
 {% block content_title %}{% if product %}✏️ Mahsulotni tahrirlash{% else %}➕ Yangi Mahsulot{% endif %}{% endblock %}
 
 {% block content %}
-<div class="col-md-8 mx-auto">
-    <div class="card border-0 shadow-sm rounded-4 p-4 bg-dark text-white">
+<div class="col-md-8 mx-auto pb-5 mb-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-dark text-white">
         {% if form.non_field_errors %}
             <div class="alert alert-danger py-2 small mb-3">
                 {{ form.non_field_errors }}
@@ -31,9 +31,9 @@
                 </div>
             {% endfor %}
 
-            <div class="d-flex gap-2 mt-4">
-                <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold">Saqlash</button>
-                <a href="{% url 'products:product_list' %}{% if current_shop %}?shop_id={{ current_shop.id }}{% endif %}" class="btn btn-outline-secondary rounded-pill px-4">
+            <div class="d-flex gap-2 mt-4 pt-2 flex-wrap">
+                <button type="submit" class="btn btn-success rounded-pill px-4 py-2 fw-bold">Saqlash</button>
+                <a href="{% url 'products:product_list' %}{% if current_shop %}?shop_id={{ current_shop.id }}{% endif %}" class="btn btn-outline-light rounded-pill px-4 py-2">
                     Ro'yxatga qaytish
                 </a>
             </div>
