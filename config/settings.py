@@ -229,3 +229,40 @@ else:
             "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
         },
     }
+
+from botocore.config import Config
+
+SUPABASE_S3_ENDPOINT = os.environ.get('SUPABASE_S3_ENDPOINT', '').strip()
+
+if SUPABASE_S3_ENDPOINT:
+    SUPABASE_PUBLIC_DOMAIN = (
+        SUPABASE_S3_ENDPOINT
+        .replace("https://", "")
+        .replace(".storage.supabase.co", ".supabase.co")
+        .replace("/storage/v1/s3", "/storage/v1/object/public/media")
+    )
+
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "access_key": os.environ.get("SUPABASE_ACCESS_KEY_ID", "").strip(),
+                "secret_key": os.environ.get("SUPABASE_SECRET_ACCESS_KEY", "").strip(),
+                "bucket_name": "media",
+                "endpoint_url": SUPABASE_S3_ENDPOINT,
+                "region_name": os.environ.get("SUPABASE_REGION", "ap-southeast-1").strip(),
+                "querystring_auth": False,
+                "addressing_style": "path",
+                "custom_domain": SUPABASE_PUBLIC_DOMAIN,
+                "client_config": Config(
+                    signature_version="s3v4",
+                    request_checksum_calculation="when_required",
+                    response_checksum_validation="when_required",
+                ),
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
+
