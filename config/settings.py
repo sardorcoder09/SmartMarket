@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'storages',
     # ishlatilgan texnologiyalar:
     'drf_yasg',
     'rest_framework',
@@ -196,3 +197,44 @@ SWAGGER_SETTINGS = {
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+
+
+
+SUPABASE_S3_ENDPOINT = os.environ.get('SUPABASE_S3_ENDPOINT', '')
+
+if SUPABASE_S3_ENDPOINT:
+    # chsqktqmxlwnvkeytyop.supabase.co/storage/v1/object/public/media
+    SUPABASE_PUBLIC_DOMAIN = (
+        SUPABASE_S3_ENDPOINT
+        .replace("https://", "")
+        .replace(".storage.supabase.co", ".supabase.co")
+        .replace("/storage/v1/s3", "/storage/v1/object/public/media")
+    )
+
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "access_key": os.environ.get("SUPABASE_ACCESS_KEY_ID"),
+                "secret_key": os.environ.get("SUPABASE_SECRET_ACCESS_KEY"),
+                "bucket_name": "media",
+                "endpoint_url": SUPABASE_S3_ENDPOINT,
+                "region_name": "eu-central-1",
+                "default_acl": "public-read",
+                "querystring_auth": False,
+                "custom_domain": SUPABASE_PUBLIC_DOMAIN,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
+else:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
