@@ -17,7 +17,6 @@ Loyihani noldan ishga tushirish uchun kompyuteringizda quyidagilar o‘rnatilgan
 
 ## Loyihani noldan Docker orqali ishga tushirish
 
-### 1. Loyihani ko‘chirib olish
 
 ```bash
 git clone https://github.com/sardorcoder09/SmartMarket.git
